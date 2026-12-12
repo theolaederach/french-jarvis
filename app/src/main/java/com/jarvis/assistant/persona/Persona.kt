@@ -7,7 +7,7 @@ import java.time.ZoneId
 
 /** Jarvis's voice: how it greets and what short acknowledgements it uses. Pure logic. */
 object Persona {
-    enum class Daypart(val word: String) { MORNING("morning"), AFTERNOON("afternoon"), EVENING("evening") }
+    enum class Daypart(val word: String) { MORNING("bonne matinée"), AFTERNOON("bon après-midi"), EVENING("bonne soirée") }
 
     fun daypart(hour: Int): Daypart = when (hour) {
         in 4..11 -> Daypart.MORNING
@@ -16,16 +16,16 @@ object Persona {
     }
 
     /** First wake of the day, when nothing has been asked yet. */
-    fun greeting(hour: Int): String = "Hello sir, good ${daypart(hour).word}. What's the task for today?"
+    fun greeting(hour: Int): String = "Salut, ${daypart(hour).word}. C'est quoi la tâche du jour ?"
 
     /** First wake of the day, when a command came with it: the greeting is folded into the reply. */
-    fun greetingPrefix(hour: Int): String = "Good ${daypart(hour).word}, sir."
+    fun greetingPrefix(hour: Int): String = "Tcheu, ${daypart(hour).word}."
 
     /** All three greetings, so the voice can pre-render them and speak them with no delay. */
-    val ALL_GREETINGS: List<String> = Daypart.entries.map { "Hello sir, good ${it.word}. What's the task for today?" }
+    val ALL_GREETINGS: List<String> = Daypart.entries.map { "Salut, ${it.word}. Qu'est-ce qu'on fait aujourd'hui ?" }
 
     /** Short acknowledgements for slow requests. Never used for instant commands. */
-    val ACKNOWLEDGEMENTS = listOf("One moment.", "Let me check.", "Working on it.", "Give me a second.")
+    val ACKNOWLEDGEMENTS = listOf("Un instant.", "Laissez moi vérifier.", "Je travaille dessus.", "Une seconde.")
 
     /** Picks an acknowledgement, never the same one twice in a row. */
     class AckPicker(private val random: java.util.Random = java.util.Random()) {

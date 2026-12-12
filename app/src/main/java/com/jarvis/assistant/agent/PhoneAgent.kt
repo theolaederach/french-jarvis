@@ -140,7 +140,7 @@ class PhoneAgent(
 
         for (step in 1..settings.maxSteps) {
             if (host.isCancelled) return Outcome.Done(AgentResult(false, "Okay, I stopped."))
-            host.status("Thinking with $name (step $step)…")
+            host.status("Réfléchissant avec $name (step $step)…")
             if (settings.aiMode == com.jarvis.assistant.ai.AiMode.OFFLINE && profile.runtimeClient == null) return Outcome.Done(AgentResult(false, "Offline mode is active."))
             val modelStartedAt = android.os.SystemClock.elapsedRealtime()
             val turn = try {
@@ -283,7 +283,7 @@ class PhoneAgent(
             Log.i(TAG, "tool=${call.name} action=${actionMs}ms wait=${waitMs}ms total=${android.os.SystemClock.elapsedRealtime() - toolStartedAt}ms")
             ToolOutput(call.id, "$message\n\n$screen", imageJpeg = image)
         } catch (e: Exception) {
-            host.recordStep("Could not finish the ${call.name.replace('_', ' ')} step.")
+            host.recordStep("Impossible de finir l'étape ${call.name.replace('_', ' ')}.")
             Log.w(TAG, "tool ${call.name} failed", e)
             ToolOutput(call.id, "Failed: ${e.message}\n\n${observe(a11y)}", isError = true)
         }
@@ -305,7 +305,7 @@ class PhoneAgent(
 
     private fun observe(a11y: JarvisAccessibilityService): String {
         val startedAt = android.os.SystemClock.elapsedRealtime()
-        if (host.isCancelled) return "Task stopped."
+        if (host.isCancelled) return "Tâche interrompu"
         val snapshot = a11y.readScreen(if (compact) COMPACT_ELEMENTS else 300)
         var screen = snapshot.text
         if (compact && screen.length > COMPACT_SCREEN_CHARS) screen = screen.take(COMPACT_SCREEN_CHARS) + "\n(screen list shortened)\n"
@@ -316,10 +316,10 @@ class PhoneAgent(
     }
 
     private fun describe(call: ToolCall) = when (call.name) {
-        "open_app" -> "Opening ${call.arguments.optString("name")}…"
-        "type_text" -> "Typing…"
-        "ask_user" -> "Asking you a question…"
-        "look_at_screen" -> "Looking at the screen…"
+        "open_app" -> "Ouverture de ${call.arguments.optString("name")}…"
+        "type_text" -> "En train d'écire ..."
+        "ask_user" -> "Posant une question…"
+        "look_at_screen" -> "Regardant l'écran…"
         else -> call.name.replace('_', ' ').replaceFirstChar { it.uppercase() } + "…"
     }
 

@@ -94,7 +94,7 @@ class FastActionExecutor(
         Result(true, false, "Android didn't allow that.")
     } catch (e: Exception) {
         Log.w(TAG, "${cmd.javaClass.simpleName} failed", e)
-        Result(true, false, "Sorry, that didn't work.")
+        Result(true, false, "Désolé, ça n'a pas marché.")
     }
 
     private fun run(cmd: FastCommand, recordStep: (String) -> Unit, canAct: () -> Boolean, asker: ((String) -> String?)?): Result = when (cmd) {

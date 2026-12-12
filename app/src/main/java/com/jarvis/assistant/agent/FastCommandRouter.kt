@@ -84,7 +84,7 @@ object FastCommandRouter {
     // ---- 1. Memory Commands ----
     private fun handleMemoryCommands(context: Context, raw: String, lower: String, memory: MemoryManager): FastCommandResult? {
         // "remember that [fact]" / "yaad rakhna ki [fact]"
-        val rememberRegex = Regex("""^(?:remember\s+(?:that\s+)?|yaad\s+(?:rakhna|rakho)\s+(?:ki\s+)?)(.+)$""")
+        val rememberRegex = Regex("""(?i)^(?:(?:souviens-toi|retiens|n['’]oublie\s+pas)\s+(?:que\s+)?)(.+)$""")
         rememberRegex.find(lower)?.let { match ->
             val fact = match.groupValues[1].trim()
             val colonIdx = fact.indexOf("is")
@@ -94,19 +94,20 @@ object FastCommandRouter {
                 "fact" to fact
             }
             memory.saveFact(key, value)
-            return FastCommandResult(true, true, "Got it, I'll remember that.")
+            return FastCommandResult(true, true, "D'accord, je m'en souvienderais")
         }
 
-        // "when I say [X] open [Y]" / "jab main [X] bolu tab [Y] kholna"
-        val aliasRegex1 = Regex("""^when\s+i\s+say\s+['"]?([^'"]+)['"]?\s+(?:open|launch)\s+['"]?([^'"]+)['"]?$""")
-        val aliasRegex2 = Regex("""^jab\s+main\s+['"]?([^'"]+)['"]?\s+bolu\s+tab\s+['"]?([^'"]+)['"]?\s+kholna$""")
+        // "when I say [X] open [Y]" / "quand je dis [X] ouvre [Y]"
+        val aliasRegex1 = Regex("""^quand\s+je\s+dis\s+['"]?([^'"]+)['"]?\s+(?:ouvre|lance)\s+['"]?([^'"]+)['"]?$""")
+        // "quand je dis [X] alors ouvre [Y]" (replaces the Hindi verb-final structure)
+        val aliasRegex2 = Regex("""^quand\s+je\s+dis\s+['"]?([^'"]+)['"]?\s+alors\s+(?:ouvre|lance)\s+['"]?([^'"]+)['"]?$""")
 
         val aliasMatch = aliasRegex1.find(lower) ?: aliasRegex2.find(lower)
         if (aliasMatch != null) {
             val trigger = aliasMatch.groupValues[1].trim()
             val target = aliasMatch.groupValues[2].trim()
             memory.saveAlias(trigger, target)
-            return FastCommandResult(true, true, "Got it. When you say '$trigger', I will open '$target'.")
+            return FastCommandResult(true, true, "D'accord. Quand tu diras '$trigger', J'ouvrirai '$target'.")
         }
 
         return null
@@ -114,8 +115,8 @@ object FastCommandRouter {
 
     // ---- 2. Flashlight ----
     private fun handleFlashlight(context: Context, lower: String): FastCommandResult? {
-        val onMatch = Regex("""\b(turn\s+on\s+(?:the\s+)?(?:flashlight|torch)|(?:flashlight|torch)\s+on|torch\s+jalao|torch\s+on\s+karo|batti\s+jalao)\b""").containsMatchIn(lower)
-        val offMatch = Regex("""\b(turn\s+off\s+(?:the\s+)?(?:flashlight|torch)|(?:flashlight|torch)\s+off|torch\s+band\s+karo|torch\s+off\s+karo|batti\s+bujhao)\b""").containsMatchIn(lower)
+        val onMatch = Regex("""(?<!\p{L})(?:allume(?:\s+la|\s+le)?\s+(?:lampe(?:\s+torche)?|torche)|(?:lampe(?:\s+torche)?|torche)\s+allum[ée]e?)(?!\p{L})""").containsMatchIn(lower)
+        val offMatch = Regex("""(?<!\p{L})(?:[ée]teins(?:\s+la|\s+le)?\s+(?:lampe(?:\s+torche)?|torche)|(?:lampe(?:\s+torche)?|torche)\s+[ée]teinte?)(?!\p{L})""").containsMatchIn(lower)
 
         if (!onMatch && !offMatch) return null
 
@@ -129,13 +130,13 @@ object FastCommandRouter {
 
             if (cm != null && cameraId != null) {
                 cm.setTorchMode(cameraId, onMatch)
-                FastCommandResult(true, true, if (onMatch) "Flashlight turned on." else "Flashlight turned off.")
+                FastCommandResult(true, true, if (onMatch) "Lampe de poche allumée." else "Lampe de poche éteinte.")
             } else {
-                FastCommandResult(true, false, "Flashlight is not available on this device.")
+                FastCommandResult(true, false, "La lampe de poche n'est pas disponible sur cette appareil.")
             }
         } catch (e: Exception) {
             Log.e(TAG, "toggle flashlight failed", e)
-            FastCommandResult(true, false, "Could not control the flashlight.")
+            FastCommandResult(true, false, "Impossible de contrôler la lampe de poche.")
         }
     }
 
@@ -143,33 +144,33 @@ object FastCommandRouter {
     private fun handleVolume(context: Context, lower: String): FastCommandResult? {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return null
 
-        val isUp = Regex("""\b(increase\s+volume|volume\s+up|sound\s+badhao|volume\s+badha\s+do|aawaz\s+badhao|louder)\b""").containsMatchIn(lower)
-        val isDown = Regex("""\b(decrease\s+volume|volume\s+down|sound\s+kam\s+karo|volume\s+kam\s+karo|aawaz\s+kam\s+karo|lower\s+volume|softer)\b""").containsMatchIn(lower)
-        val isMute = Regex("""\b(mute(?:\s+volume)?|silent(?:\s+kar\s+do)?|volume\s+mute\s+karo)\b""").containsMatchIn(lower)
-        val isUnmute = Regex("""\b(unmute(?:\s+volume)?|unmute\s+karo)\b""").containsMatchIn(lower)
-        val isMax = Regex("""\b(max\s+volume|full\s+volume|volume\s+full(?:\s+kar\s+do)?)\b""").containsMatchIn(lower)
+        val isUp = Regex("""(?<!\p{L})(?:augmente\s+le\s+volume|monte\s+le\s+volume|volume\s+plus\s+fort|plus\s+fort)(?!\p{L})""").containsMatchIn(lower)
+        val isDown = Regex("""(?<!\p{L})(?:baisse\s+le\s+volume|diminue\s+le\s+volume|volume\s+plus\s+bas|moins\s+fort)(?!\p{L})""").containsMatchIn(lower)
+        val isMute = Regex("""(?<!\p{L})(?:mets\s+en\s+sourdine|coupe\s+(?:le\s+)?(?:son|volume)|muet|silence)(?!\p{L})""").containsMatchIn(lower)
+        val isUnmute = Regex("""(?<!\p{L})(?:r[ée]active\s+le\s+son|remets\s+le\s+son|enl[èe]ve\s+la\s+sourdine|d[ée]sactive\s+la\s+sourdine)(?!\p{L})""").containsMatchIn(lower)
+        val isMax = Regex("""(?<!\p{L})(?:volume\s+(?:max|maximum|à\s+fond|au\s+maximum)|plein\s+volume)(?!\p{L})""").containsMatchIn(lower)
 
         return when {
             isMax -> {
                 val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                 am.setStreamVolume(AudioManager.STREAM_MUSIC, max, AudioManager.FLAG_SHOW_UI)
-                FastCommandResult(true, true, "Volume set to maximum.")
+                FastCommandResult(true, true, "Volume au maximum.")
             }
             isMute -> {
                 am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI)
-                FastCommandResult(true, true, "Muted.")
+                FastCommandResult(true, true, "Volume coupé.")
             }
             isUnmute -> {
                 am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI)
-                FastCommandResult(true, true, "Unmuted.")
+                FastCommandResult(true, true, "Volume réactivé.")
             }
             isUp -> {
                 am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
-                FastCommandResult(true, true, "Volume increased.")
+                FastCommandResult(true, true, "Volume augmenté.")
             }
             isDown -> {
                 am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
-                FastCommandResult(true, true, "Volume decreased.")
+                FastCommandResult(true, true, "Volume diminué.")
             }
             else -> null
         }
@@ -178,28 +179,28 @@ object FastCommandRouter {
     // ---- 4. Media Controls ----
     private fun handleMedia(context: Context, lower: String): FastCommandResult? {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return null
-
-        val isPlay = Regex("""\b(play\s+music|resume\s+music|play\s+song|gana\s+bajao|gana\s+chalao|music\s+chalao)\b""").containsMatchIn(lower)
-        val isPause = Regex("""\b(pause\s+music|stop\s+music|pause\s+song|gana\s+roko|gana\s+band\s+karo|music\s+band\s+karo)\b""").containsMatchIn(lower)
-        val isNext = Regex("""\b(next\s+song|next\s+track|skip\s+song|agla\s+gana)\b""").containsMatchIn(lower)
-        val isPrev = Regex("""\b(previous\s+song|previous\s+track|pichla\s+gana)\b""").containsMatchIn(lower)
+        
+        val isPlay = Regex("""(?<!\p{L})(?:joue\s+(?:la\s+)?musique|reprends\s+(?:la\s+)?musique|lance\s+(?:la\s+)?musique|joue\s+(?:une\s+|la\s+)?chanson)(?!\p{L})""").containsMatchIn(lower)
+        val isPause = Regex("""(?<!\p{L})(?:mets\s+(?:la\s+)?musique\s+en\s+pause|pause\s+(?:la\s+)?musique|arr[êe]te\s+(?:la\s+)?musique|stoppe\s+(?:la\s+)?musique)(?!\p{L})""").containsMatchIn(lower)
+        val isNext = Regex("""(?<!\p{L})(?:chanson\s+suivante|morceau\s+suivant|piste\s+suivante|passe\s+(?:la\s+)?chanson)(?!\p{L})""").containsMatchIn(lower)
+        val isPrev = Regex("""(?<!\p{L})(?:chanson\s+pr[ée]c[ée]dente|morceau\s+pr[ée]c[ée]dent|piste\s+pr[ée]c[ée]dente|chanson\s+d['’]avant)(?!\p{L})""").containsMatchIn(lower)
 
         return when {
             isPlay -> {
                 sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PLAY)
-                FastCommandResult(true, true, "Playing music.")
+                FastCommandResult(true, true, "Musique lancée")
             }
             isPause -> {
                 sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PAUSE)
-                FastCommandResult(true, true, "Paused music.")
+                FastCommandResult(true, true, "Musique en pause.")
             }
             isNext -> {
                 sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_NEXT)
-                FastCommandResult(true, true, "Next track.")
+                FastCommandResult(true, true, "Prochain son.")
             }
             isPrev -> {
                 sendMediaKey(am, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-                FastCommandResult(true, true, "Previous track.")
+                FastCommandResult(true, true, "Son précédent.")
             }
             else -> null
         }
@@ -214,48 +215,48 @@ object FastCommandRouter {
     private fun handleNavigation(lower: String): FastCommandResult? {
         val a11y = JarvisAccessibilityService.instance ?: return null
 
-        val isBack = Regex("""\b(go\s+back|back\s+jao|piche\s+jao|back\s+karo)\b""").containsMatchIn(lower) || lower == "back"
-        val isHome = Regex("""\b(go\s+home|home\s+screen|home\s+par\s+jao)\b""").containsMatchIn(lower) || lower == "home"
-        val isRecents = Regex("""\b(recent\s+apps|recent\s+tasks|recents|recent\s+kholo)\b""").containsMatchIn(lower)
-        val isNotifs = Regex("""\b(notifications|open\s+notifications|notification\s+panel|notifications\s+dikhao)\b""").containsMatchIn(lower)
-        val isQuickSettings = Regex("""\b(quick\s+settings|open\s+quick\s+settings)\b""").containsMatchIn(lower)
-        val isScrollDown = Regex("""\b(scroll\s+down|niche\s+scroll\s+karo|niche\s+jao)\b""").containsMatchIn(lower)
-        val isScrollUp = Regex("""\b(scroll\s+up|upar\s+scroll\s+karo|upar\s+jao)\b""").containsMatchIn(lower)
-        val isScreenshot = Regex("""\b(take\s+screenshot|screenshot\s+lo|screenshot\s+khicho|take\s+a\s+screenshot)\b""").containsMatchIn(lower)
+        val isBack = Regex("""(?<!\p{L})(?:retour|reviens\s+en\s+arri[èe]re|va\s+en\s+arri[èe]re|revenir\s+en\s+arri[èe]re)(?!\p{L})""").containsMatchIn(lower) || lower == "retour"
+        val isHome = Regex("""(?<!\p{L})(?:accueil|[ée]cran\s+d['’]accueil|va\s+[àa]\s+l['’]accueil|retour\s+[àa]\s+l['’]accueil)(?!\p{L})""").containsMatchIn(lower) || lower == "accueil"
+        val isRecents = Regex("""(?<!\p{L})(?:applications\s+r[ée]centes|apps\s+r[ée]centes|ouvre\s+les\s+r[ée]cents|r[ée]cents)(?!\p{L})""").containsMatchIn(lower)
+        val isNotifs = Regex("""(?<!\p{L})(?:notifications|ouvre\s+les\s+notifications|panneau\s+des\s+notifications|affiche\s+les\s+notifications)(?!\p{L})""").containsMatchIn(lower)
+        val isQuickSettings = Regex("""(?<!\p{L})(?:param[èe]tres\s+rapides|ouvre\s+les\s+param[èe]tres\s+rapides)(?!\p{L})""").containsMatchIn(lower)
+        val isScrollDown = Regex("""(?<!\p{L})(?:fais\s+d[ée]filer\s+vers\s+le\s+bas|d[ée]file\s+vers\s+le\s+bas|descends|scroll\s+vers\s+le\s+bas)(?!\p{L})""").containsMatchIn(lower)
+        val isScrollUp = Regex("""(?<!\p{L})(?:fais\s+d[ée]filer\s+vers\s+le\s+haut|d[ée]file\s+vers\s+le\s+haut|remonte|scroll\s+vers\s+le\s+haut)(?!\p{L})""").containsMatchIn(lower)
+        val isScreenshot = Regex("""(?<!\p{L})(?:capture\s+d['’][ée]cran|fais\s+une\s+capture(?:\s+d['’][ée]cran)?|prends\s+une\s+capture(?:\s+d['’][ée]cran)?|screenshot)(?!\p{L})""").containsMatchIn(lower)
 
         return when {
             isBack -> {
                 a11y.pressKey("back")
-                FastCommandResult(true, true, "Went back.")
+                FastCommandResult(true, true, "Retour.")
             }
             isHome -> {
                 a11y.pressKey("home")
-                FastCommandResult(true, true, "Going home.")
+                FastCommandResult(true, true, "Retour à l'accueil.")
             }
             isRecents -> {
                 a11y.pressKey("recents")
-                FastCommandResult(true, true, "Showing recent apps.")
+                FastCommandResult(true, true, "Affichage des applications récentes")
             }
             isNotifs -> {
                 a11y.pressKey("notifications")
-                FastCommandResult(true, true, "Opening notifications.")
+                FastCommandResult(true, true, "Ouverture des notifications")
             }
             isQuickSettings -> {
                 a11y.pressKey("quick_settings")
-                FastCommandResult(true, true, "Opening quick settings.")
+                FastCommandResult(true, true, "Ouverture des réglages rapides.")
             }
             isScrollDown -> {
                 a11y.scroll(null, "down")
-                FastCommandResult(true, true, "Scrolled down.")
+                FastCommandResult(true, true, "Défillement vers le bas")
             }
             isScrollUp -> {
                 a11y.scroll(null, "up")
-                FastCommandResult(true, true, "Scrolled up.")
+                FastCommandResult(true, true, "Défillement vers le haut.")
             }
             isScreenshot -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     val ok = a11y.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
-                    FastCommandResult(true, ok, if (ok) "Screenshot taken." else "Could not take screenshot.")
+                    FastCommandResult(true, ok, if (ok) "Capture d'écran éffectuée." else "Impossible de capturer l'écran")
                 } else {
                     FastCommandResult(true, false, "Screenshot requires Android 11 or higher.")
                 }
@@ -266,7 +267,7 @@ object FastCommandRouter {
 
     // ---- 6. Camera ----
     private fun handleCamera(context: Context, lower: String): FastCommandResult? {
-        val isCamera = Regex("""\b(open\s+camera|camera\s+kholo|take\s+photo|take\s+picture|photo\s+khicho)\b""").containsMatchIn(lower)
+        val isCamera = Regex("""(?<!\p{L})(?:ouvre\s+(?:l['’]appareil\s+photo|la\s+cam[ée]ra)|lance\s+(?:l['’]appareil\s+photo|la\s+cam[ée]ra)|prends\s+une\s+photo|prendre\s+une\s+photo)(?!\p{L})""").containsMatchIn(lower)
         if (!isCamera) return null
 
         return try {
@@ -274,34 +275,33 @@ object FastCommandRouter {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
-            FastCommandResult(true, true, "Opening camera.")
+            FastCommandResult(true, true, "Ouverture de la camera")
         } catch (e: Exception) {
             Log.e(TAG, "open camera failed", e)
-            FastCommandResult(true, false, "Could not open camera.")
+            FastCommandResult(true, false, "Impossible d'ouvrir la camera.")
         }
     }
 
     // ---- 7. System Settings ----
     private fun handleSettings(context: Context, lower: String): FastCommandResult? {
-        val isWifi = Regex("""\b(open\s+wi-?fi\s+settings|wi-?fi\s+settings)\b""").containsMatchIn(lower)
-        val isBt = Regex("""\b(open\s+bluetooth\s+settings|bluetooth\s+settings)\b""").containsMatchIn(lower)
-        val isGeneralSettings = Regex("""\b(open\s+settings|settings\s+kholo)\b""").containsMatchIn(lower)
-
+        val isWifi = Regex("""(?<!\p{L})(?:ouvre\s+les\s+param[èe]tres\s+wi-?fi|param[èe]tres\s+wi-?fi)(?!\p{L})""").containsMatchIn(lower)
+        val isBt = Regex("""(?<!\p{L})(?:ouvre\s+les\s+param[èe]tres\s+bluetooth|param[èe]tres\s+bluetooth)(?!\p{L})""").containsMatchIn(lower)
+        val isGeneralSettings = Regex("""(?<!\p{L})(?:ouvre\s+les\s+param[èe]tres|ouvre\s+les\s+r[ée]glages|param[èe]tres)(?!\p{L})""").containsMatchIn(lower)
         return when {
             isWifi -> {
                 val intent = Intent(AndroidSettings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
-                FastCommandResult(true, true, "Opening Wi-Fi settings.")
+                FastCommandResult(true, true, "Ouverture des paramètres Wi-Fi.")
             }
             isBt -> {
                 val intent = Intent(AndroidSettings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
-                FastCommandResult(true, true, "Opening Bluetooth settings.")
+                FastCommandResult(true, true, "Ouverture des paramètres Bluetooth.")
             }
             isGeneralSettings -> {
                 val intent = Intent(AndroidSettings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
-                FastCommandResult(true, true, "Opening Settings.")
+                FastCommandResult(true, true, "OOuverture des paramètres.")
             }
             else -> null
         }
@@ -310,7 +310,7 @@ object FastCommandRouter {
     // ---- 8. Alarms & Timers ----
     private fun handleAlarmsAndTimers(context: Context, lower: String): FastCommandResult? {
         // Alarms: "set alarm for 7:30 am", "set alarm for 6 am", "alarm lagao 7 baje"
-        val alarmRegex = Regex("""(?:set\s+(?:an\s+)?alarm\s+for|alarm\s+lagao)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje)?""")
+        val alarmRegex = Regex("""(?:mets\s+un\s+r[ée]veil\s+[àa]|r[èe]gle\s+un\s+r[ée]veil\s+[àa]|r[ée]veille-moi\s+[àa]|alarme\s+[àa])\s+(\d{1,2})(?:\s*(?:h|heures?|:)\s*(\d{2})?)?\s*(du\s+matin|du\s+soir|de\s+l['’]apr[èe]s-midi)?""")
         alarmRegex.find(lower)?.let { match ->
             var hour = match.groupValues[1].toIntOrNull() ?: return@let
             val minute = match.groupValues[2].toIntOrNull() ?: 0
@@ -329,14 +329,14 @@ object FastCommandRouter {
                 }
                 context.startActivity(intent)
                 val displayTime = String.format(Locale.getDefault(), "%02d:%02d", hour, minute)
-                FastCommandResult(true, true, "Alarm set for $displayTime.")
+                FastCommandResult(true, true, "Alarme définie pour $displayTime.")
             } catch (e: Exception) {
-                FastCommandResult(true, false, "Could not set alarm.")
+                FastCommandResult(true, false, "Impossible de définir une alarme.")
             }
         }
 
         // Timers: "set timer for 10 minutes", "timer lagao 5 minute"
-        val timerRegex = Regex("""(?:set\s+(?:a\s+)?timer\s+for|timer\s+lagao)\s+(\d+)\s*(?:minute|minutes|min)""")
+        val timerRegex = Regex("""(?:mets\s+(?:un\s+)?minuteur\s+(?:de|pour)|lance\s+(?:un\s+)?minuteur\s+(?:de|pour))\s+(\d+)\s*(?:minutes?|min)(?!\p{L})""")
         timerRegex.find(lower)?.let { match ->
             val minutes = match.groupValues[1].toIntOrNull() ?: return@let
             return try {
@@ -347,9 +347,9 @@ object FastCommandRouter {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)
-                FastCommandResult(true, true, "Timer set for $minutes minutes.")
+                FastCommandResult(true, true, "Minuteur de $minutes minutes démarré.")
             } catch (e: Exception) {
-                FastCommandResult(true, false, "Could not set timer.")
+                FastCommandResult(true, false, "Impossible de lancer le minuteur.")
             }
         }
 
@@ -358,9 +358,9 @@ object FastCommandRouter {
 
     // ---- 9. Phone Calls ----
     private fun handlePhoneCalls(context: Context, lower: String): FastCommandResult? {
-        val callRegex = Regex("""^(?:call|dial|(?:phone\s+karo))\s+(.+)$""")
+        val callRegex = Regex("""^(?:appelle|passe\s+un\s+appel\s+[àa]|t[ée]l[ée]phone\s+[àa])\s+(.+)$""")
         val match = callRegex.find(lower) ?: return null
-        val target = match.groupValues[1].replace(Regex("""\b(ko|please)\b"""), "").trim()
+        val target = match.groupValues[1].replace(Regex("""(?<!\p{L})(?:s['’]il\s+te\s+pla[iî]t|svp|stp)(?!\p{L})"""), "").trim()
         if (target.isEmpty()) return null
 
         // Check if digits
@@ -370,20 +370,20 @@ object FastCommandRouter {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
-            FastCommandResult(true, true, "Dialing $target.")
+            FastCommandResult(true, true, "Composition du numéro $target.")
         } else {
             // Attempt to look up contact by name
             val number = lookupContactNumber(context, target)
             if (number != null) {
-                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")).apply {
+                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("Numéro:$number")).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)
-                FastCommandResult(true, true, "Calling $target.")
+                FastCommandResult(true, true, "Appel $target.")
             } else {
                 val intent = Intent(Intent.ACTION_DIAL).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
                 context.startActivity(intent)
-                FastCommandResult(true, true, "Opening phone dialer for $target.")
+                FastCommandResult(true, true, "Ouverture l'application téléphone pour $target.")
             }
         }
     }
@@ -402,7 +402,7 @@ object FastCommandRouter {
 
     // ---- 10. Web Search ----
     private fun handleWebSearch(context: Context, lower: String): FastCommandResult? {
-        val searchRegex = Regex("""^(?:search(?:\s+for)?|search\s+google\s+for|google\s+par\s+search\s+karo|dhoondo)\s+(.+)$""")
+        val searchRegex = Regex("""^(?:recherche(?:\s+sur\s+duckduckgo)?|cherche(?:\s+sur\s+duckduckgo)?|duckduckgo\s+(?:recherche|cherche))\s+(.+)$""")
         val match = searchRegex.find(lower) ?: return null
         val query = match.groupValues[1].replace(Regex("""\b(on\s+google|ko)\b"""), "").trim()
         if (query.isEmpty()) return null
@@ -413,22 +413,22 @@ object FastCommandRouter {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
-            FastCommandResult(true, true, "Searching Google for $query.")
+            FastCommandResult(true, true, "Recherche duckduckgo pour $query.")
         } catch (e: Exception) {
-            FastCommandResult(true, false, "Could not open web search.")
+            FastCommandResult(true, false, "Impossible de rechercher sur internet.")
         }
     }
 
     // ---- 11. Fast App Launching ----
     private fun handleAppLaunch(context: Context, lower: String, memory: MemoryManager): FastCommandResult? {
-        val trimmed = lower.replace(Regex("""^(?:can\s+you\s+|could\s+you\s+|please\s+|just\s+)+"""), "").trim()
+        val trimmed = lower.replace(Regex("""^(?:peux-tu\s+|pourrais-tu\s+|s['’]il\s+te\s+pla[iî]t\s+|juste\s+)+"""), "").trim()
 
-        // App launch pattern detection (English, Hindi, Hinglish)
+        // App launch pattern detection (French)
         val patterns = listOf(
-            Regex("""^(?:open|launch|start|switch\s+to)\s+(?:the\s+)?(.+?)(?:\s+app)?$"""),
-            Regex("""^(.+?)\s+(?:kholo|khol\s+do|open\s+karo|chalao|chala\s+do|start\s+karo)$"""),
-            Regex("""^(?:open|launch)\s+(.+)$""")
-        )
+            Regex("""^(?:ouvre|lance|d[ée]marre|va\s+sur)\s+(?:l['’]|la\s+|le\s+)?(.+?)(?:\s+appli(?:cation)?)?$"""),
+            Regex("""^(.+?)\s+(?:ouvre|lance|d[ée]marre)$"""),
+            Regex("""^(?:ouvre|lance)\s+(.+)$""")
+)
 
         var appQuery: String? = null
         for (pattern in patterns) {
@@ -476,12 +476,12 @@ object FastCommandRouter {
             "youtube" -> "com.google.android.youtube"
             "whatsapp" -> "com.whatsapp"
             "instagram" -> "com.instagram.android"
-            "chrome" -> "com.android.chrome"
-            "gmail" -> "com.google.android.gm"
-            "maps", "google maps" -> "com.google.android.apps.maps"
+            "brave" -> "com.brave.browser"
+            "thunderbird" -> "net.thunderbird.android"
+            "maps", "organic maps" -> "app.organicmaps"
             "play store" -> "com.android.vending"
             "spotify" -> "com.spotify.music"
-            "telegram" -> "org.telegram.messenger"
+            "snapchat","snap" -> "com.snapchat.android"
             else -> null
         }
 
@@ -491,12 +491,12 @@ object FastCommandRouter {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
                 context.startActivity(intent)
                 val label = q.replaceFirstChar { it.uppercase() }
-                return FastCommandResult(true, true, "Opening $label.")
+                return FastCommandResult(true, true, "ouverture de $label.")
             }
 
             // The command was understood, but the target app is unavailable.
             val label = q.replaceFirstChar { it.uppercase() }
-            return FastCommandResult(true, false, "$label is not installed or cannot be launched.")
+            return FastCommandResult(true, false, "$label n'est pas installé ou ne peut pas être lancé.")
         }
 
         return null
@@ -509,7 +509,7 @@ object FastCommandRouter {
             "insta", "insta gram" -> "instagram"
             "wp", "whats app", "what's app", "watssap", "watsap" -> "whatsapp"
             "fb" -> "facebook"
-            "g mail" -> "gmail"
+            "mail" -> "thunderbird"
             "photo", "photos" -> "gallery"
             "message", "messages", "sms" -> "messages"
             "calc" -> "calculator"

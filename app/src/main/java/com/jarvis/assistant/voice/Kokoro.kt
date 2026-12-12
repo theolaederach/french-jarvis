@@ -37,10 +37,10 @@ object Kokoro {
     private const val RETRY_LOAD_MS = 60_000L
     const val MODEL_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2"
     val STOCK_PHRASES = listOf(
-        "Yes?", "On it.", "Please unlock your phone and I'll get started.",
+        "Oui ?", "Dessus.", "Déverrouille ton téléphone, s'il te plaît, et je vais m'y mettre.",
         // short replies to the most common instant commands, ready before they are needed
-        "Okay.", "Done.", "Going back.", "Home.", "Flashlight on.", "Flashlight off.", "Paused.", "Playing.",
-        "Sorry, I didn't catch that.",
+        "Okay.", "Fini.", "Retour.", "Accueil.", "Lampe de poche allumée.", "Lampe de poche éteinte.", "En pause.", "Lecture.",
+        "Désolé, je n'ai pas compris",
     ) + com.jarvis.assistant.persona.Persona.ALL_GREETINGS + com.jarvis.assistant.persona.Persona.ACKNOWLEDGEMENTS
 
     fun modelDir(context: Context) = File(context.filesDir, "kokoro")

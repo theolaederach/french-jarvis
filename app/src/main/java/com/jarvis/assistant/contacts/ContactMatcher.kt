@@ -64,16 +64,16 @@ object Translit {
 object ContactMatcher {
     /** Words people use for family members; each row is one person, so "mom" finds a contact saved as "Mummy". */
     private val KIN = listOf(
-        setOf("mom", "mother", "mummy", "mama", "maa", "ma", "mum", "ammi", "amma", "mommy", "mammi", "mummi", "mumma", "mamma"),
-        setOf("dad", "father", "papa", "pappa", "daddy", "abbu", "baba", "pa"),
-        setOf("brother", "bhai", "bhaiya", "bro", "bhaijaan"),
-        setOf("sister", "didi", "behen", "bhen", "sis", "baji"),
-        setOf("wife", "biwi", "patni"),
-        setOf("husband", "pati"),
-        setOf("grandmother", "nani", "dadi", "granny", "grandma"),
-        setOf("grandfather", "nana", "dada", "grandpa"),
+        setOf("mom", "mother", "mummy", "maman", "mère", "ma", "mum", "ammi", "amma", "mommy", "mammi", "mummi", "mumma", "mamma"),
+        setOf("dad", "father", "papa", "pappa", "daddy", "père", "baba", "pa"),
+        setOf("brother", "frère", "frèro", "bro", "fraternel"),
+        setOf("sister", "soeur", "behen", "bhen", "sis", "baji"),
+        setOf("wife", "femme", "copine", "petite-amie", "meuf"),
+        setOf("husband", "copin", "petit-ami", "mec"),
+        setOf("grandmother", "grand-maman", "grand-mère", "granny", "grandma", "mamie"),
+        setOf("grandfather", "grand-père", "grand-papa", "papi", "grandpa"),
     )
-    private val TITLES = setOf("mr", "mrs", "ms", "dr", "sir", "madam", "ji", "uncle", "aunty", "auntie", "shri", "the")
+    private val TITLES = setOf("mr", "mrs", "ms", "dr", "monsieur", "madame", "ji", "oncle", "tante", "auntie", "shri", "the")
 
     fun normalizeName(raw: String): String {
         val roman = if (Translit.hasDevanagari(raw)) Translit.toRoman(raw) else raw
