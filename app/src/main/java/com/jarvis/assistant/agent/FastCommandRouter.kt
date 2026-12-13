@@ -182,8 +182,8 @@ object FastCommandRouter {
         
         val isPlay = Regex("""(?<!\p{L})(?:joue\s+(?:la\s+)?musique|reprends\s+(?:la\s+)?musique|lance\s+(?:la\s+)?musique|joue\s+(?:une\s+|la\s+)?chanson)(?!\p{L})""").containsMatchIn(lower)
         val isPause = Regex("""(?<!\p{L})(?:mets\s+(?:la\s+)?musique\s+en\s+pause|pause\s+(?:la\s+)?musique|arr[êe]te\s+(?:la\s+)?musique|stoppe\s+(?:la\s+)?musique)(?!\p{L})""").containsMatchIn(lower)
-        val isNext = Regex("""(?<!\p{L})(?:chanson\s+suivante|morceau\s+suivant|piste\s+suivante|passe\s+(?:la\s+)?chanson)(?!\p{L})""").containsMatchIn(lower)
-        val isPrev = Regex("""(?<!\p{L})(?:chanson\s+pr[ée]c[ée]dente|morceau\s+pr[ée]c[ée]dent|piste\s+pr[ée]c[ée]dente|chanson\s+d['’]avant)(?!\p{L})""").containsMatchIn(lower)
+        val isNext = Regex("""(?<!\p{L})(?:musique\s+suivante|morceau\s+suivant|piste\s+suivante|passe\s+(?:la\s+)?musique)(?!\p{L})""").containsMatchIn(lower)
+        val isPrev = Regex("""(?<!\p{L})(?:musique\s+pr[ée]c[ée]dente|morceau\s+pr[ée]c[ée]dent|piste\s+pr[ée]c[ée]dente|musique\s+d['’]avant)(?!\p{L})""").containsMatchIn(lower)
 
         return when {
             isPlay -> {
