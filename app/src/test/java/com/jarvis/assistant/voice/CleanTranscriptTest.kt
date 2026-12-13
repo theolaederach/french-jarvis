@@ -24,8 +24,8 @@ class CleanTranscriptTest {
     }
 
     @Test fun stripsOwnPrompt() {
-        assertEquals("Open settings", c("Jarvis yes? open settings"))
-        assertEquals("Open settings", c("yes, open settings"))
+        assertEquals("Open settings", c("Jarvis Oui? Ouvre les paramètres"))
+        assertEquals("Open settings", c("Oui, overture des paramètres"))
     }
 
     @Test fun leavesRealCommandsAlone() {

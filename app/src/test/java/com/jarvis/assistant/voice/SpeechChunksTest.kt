@@ -42,7 +42,7 @@ class SpeechChunksTest {
     @Test
     fun decimalsAndShortRepliesStayWhole() {
         assertEquals(listOf("It is 0.5 of the whole."), SpeechChunks.split("It is 0.5 of the whole."))
-        assertEquals(listOf("Yes?"), SpeechChunks.split("Yes?"))
+        assertEquals(listOf("Oui?"), SpeechChunks.split("Oui?"))
     }
 
     @Test
@@ -56,7 +56,7 @@ class SpeechChunksTest {
         val (piece, rest) = SpeechChunks.take("One two. Three four. Five six seven eight.", 22)
         assertEquals("One two. Three four.", piece)
         assertEquals("Five six seven eight.", rest)
-        assertEquals("all of it when it fits", "Yes?" to "", SpeechChunks.take(" Yes? ", 40))
+        assertEquals("all of it when it fits", "Oui?" to "", SpeechChunks.take(" Oui? ", 40))
     }
 
     @Test

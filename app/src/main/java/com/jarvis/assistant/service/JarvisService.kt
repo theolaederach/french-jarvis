@@ -459,7 +459,7 @@ class JarvisService : Service() {
     }
 
     /** What Jarvis says when woken and the user has not started speaking: the day's first greeting, otherwise "Yes?". */
-    private fun wakePrompt(): String = greeting.takeGreeting() ?: "Y'a quoi ?"
+    private fun wakePrompt(): String = greeting.takeGreeting() ?: "Oui?"
 
     /** Offline English recognition, unless the user chose Hindi/Hinglish (then Google's recognizer is used). */
     private val useOfflineAsr get() = voice.canTranscribe && settings.speechLanguage == "en"
@@ -1232,7 +1232,7 @@ class JarvisService : Service() {
     }
 
     companion object {
-        private const val UNLOCK_PROMPT = "Please unlock your phone to continue."
+        private const val UNLOCK_PROMPT = "Déverrouiller votre téléphone pour contiinuer."
         private const val TAG = "JarvisService"
         private const val CHANNEL = "jarvis"
         private const val NOTIFICATION_ID = 1

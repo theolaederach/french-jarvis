@@ -60,7 +60,7 @@ class CloudVoiceTest {
     private fun speak(config: CloudVoiceConfig): Pair<Boolean, String?> {
         var done = false
         var failed: String? = null
-        testVoice().speak(config, "Good evening.", 1.0f, { done = true }) { failed = it }
+        testVoice().speak(config, "Bon soir.", 1.0f, { done = true }) { failed = it }
         waitFor { done || failed != null }
         return done to failed
     }
@@ -84,7 +84,7 @@ class CloudVoiceTest {
         val body = JSONObject(req.body.readUtf8())
         assertEquals("pcm", body.getString("response_format"))
         assertEquals("onyx", body.getString("voice"))
-        assertEquals("Good evening.", body.getString("input"))
+        assertEquals("Bon soire.", body.getString("input"))
         assertTrue(body.has("instructions"))
         assertTrue("audio was played", AudioOut.lastSamplesPlayed >= 11000)
     }

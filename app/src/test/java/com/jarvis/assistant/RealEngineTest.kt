@@ -231,7 +231,7 @@ class RealEngineTest {
     fun saysSorryWhenNothingFollowsTheWakeWord() {
         installAll()
         playIntoMic(silence(1.0), say("Hey Jarvis."), silence(14.0))
-        assertTrue(runService(40_000) { JarvisService.status == "Didn't catch that" })
+        assertTrue(runService(40_000) { JarvisService.status == "Plait-il" })
         assertTrue("no task started", JarvisService.lastTask == null)
     }
 
@@ -240,8 +240,8 @@ class RealEngineTest {
     @Test
     fun soundAlikesDoNotWakeJarvis() {
         installAll()
-        playIntoMic(silence(1.0), say("Hey Travis, how are you?"), silence(1.0), say("The harvest is almost ready."),
-            silence(1.0), say("Have you seen my car keys?"), silence(2.0))
+        playIntoMic(silence(1.0), say("Hey Travis, comment vas-tu ?"), silence(1.0), say("Les champs sont presquent prêt."),
+            silence(1.0), say("Avez-vous vu mes clés de voitures ?"), silence(2.0))
         runService(16_000) { JarvisService.status == "Listening…" }
         assertTrue("never woke: $finalStatus", finalStatus.startsWith("Say") && !seenListening)
     }
@@ -253,7 +253,7 @@ class RealEngineTest {
         assertTrue(speaker.usingKokoro)
         var done = false
         val t0 = System.currentTimeMillis()
-        speaker.speak("Good evening. All systems are online.") { done = true }
+        speaker.speak("Bon soir, tout les systèmes sont en ligne.") { done = true }
         val finished = waitFor(60_000) { done }
         val ms = System.currentTimeMillis() - t0
         println("KOKORO finished=$finished samples=${Kokoro.lastSamplesPlayed} error=${Kokoro.lastError} ms=$ms")
@@ -265,14 +265,14 @@ class RealEngineTest {
 
         // Stock phrases are cached on disk after the first time and play from the cache.
         done = false
-        speaker.speak("Yes?") { done = true }
+        speaker.speak("Oui?") { done = true }
         assertTrue(waitFor(30_000) { done })
         val firstYes = Kokoro.lastSamplesPlayed
-        assertTrue("'Yes?' played", firstYes > Kokoro.SAMPLE_RATE / 4)
+        assertTrue("'Oui?' played", firstYes > Kokoro.SAMPLE_RATE / 4)
         val cache = File(ctx.cacheDir, "kokoro-phrases")
-        assertTrue("'Yes?' cached", cache.listFiles().orEmpty().isNotEmpty())
+        assertTrue("'Oui?' cached", cache.listFiles().orEmpty().isNotEmpty())
         done = false
-        speaker.speak("Yes?") { done = true }
+        speaker.speak("Oui?") { done = true }
         assertTrue(waitFor(10_000) { done })
         assertTrue("cached copy is identical", Kokoro.lastSamplesPlayed == firstYes)
 
