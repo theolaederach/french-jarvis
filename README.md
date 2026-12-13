@@ -1,3 +1,13 @@
+# Note de ma part
+
+_Ceci est la version Française non-officiel de Jarvis_
+
+J'ai modifié le modèle de reconnaissance de voix pour en mettre un en français, et j'ai adapté toutes les réponses audio en français pour que Jarvis les lise correctement.
+
+A la base, je voulais juste utiliser un autre modèle de reconnaissance de voix en français parce que j'ai pas une bonne prononciation anglaise, mais tant qu'à faire, je vais voue le partager.
+
+Ce repo est une fork du projet original [Jarvis de judejulius](https://github.com/judejulius/jarvis).
+
 <div align="center">
 
 <img src="docs/images/icon.png" alt="Jarvis" width="96" />
